@@ -6,6 +6,7 @@ import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
+import "gnostic/openapi/v3/annotations.proto";
 
 option go_package = "go-restapi-protobuf/gen/user/v1;userv1";
 
@@ -39,6 +40,93 @@ service UserService {
 
   rpc DeleteUser(DeleteUserRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {delete: "/v1/users/{id}"};
+  }
+
+  // Redirect 301 ve URL canonical. Status 3xx khong sinh duoc tu google.api.http,
+  // phai khai bao bang annotation gnostic.openapi.v3.operation duoi day; con phia
+  // runtime thi internal/httpmeta lo.
+  rpc GetUserByEmail(GetUserByEmailRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {get: "/v1/users:byEmail"};
+    option (gnostic.openapi.v3.operation) = {
+      responses: {
+        response_or_reference: [
+          {
+            name: "301"
+            value: {
+              response: {
+                description: "Chuyen huong vinh vien ve URL canonical cua user"
+                headers: {
+                  additional_properties: [
+                    {
+                      name: "Location"
+                      value: {
+                        header: {
+                          description: "Duong dan canonical, dang /v1/users/{id}"
+                          schema: {schema: {type: "string"}}
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    };
+  }
+
+  // Doc user cua phien hien tai tu cookie `sid`.
+  //
+  // PHAI khai bao SAU GetUser: runtime.ServeMux prepend handler (mux.go, ham Handle),
+  // nen rpc khai bao sau duoc thu truoc. Dat truoc GetUser thi "/v1/users/me" roi vao
+  // "/v1/users/{id}" voi id="me" va tra 404.
+  rpc GetCurrentUser(GetCurrentUserRequest) returns (User) {
+    option (google.api.http) = {get: "/v1/users/me"};
+  }
+
+  // Redirect 302 kem Set-Cookie.
+  rpc CreateSession(CreateSessionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/v1/sessions"
+      body: "*"
+    };
+    option (gnostic.openapi.v3.operation) = {
+      responses: {
+        response_or_reference: [
+          {
+            name: "302"
+            value: {
+              response: {
+                description: "Dat cookie phien va chuyen huong ve trang user"
+                headers: {
+                  additional_properties: [
+                    {
+                      name: "Location"
+                      value: {
+                        header: {
+                          description: "Duong dan user vua dang nhap"
+                          schema: {schema: {type: "string"}}
+                        }
+                      }
+                    },
+                    {
+                      name: "Set-Cookie"
+                      value: {
+                        header: {
+                          description: "Cookie phien, dang sid=<token>; Path=/; HttpOnly; SameSite=Lax"
+                          schema: {schema: {type: "string"}}
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    };
   }
 }
 
@@ -77,4 +165,15 @@ message UpdateUserRequest {
 
 message DeleteUserRequest {
   string id = 1;
+}
+
+// Rong: phien lay tu cookie chu khong tu request body.
+message GetCurrentUserRequest {}
+
+message GetUserByEmailRequest {
+  string email = 1;
+}
+
+message CreateSessionRequest {
+  string email = 1;
 }

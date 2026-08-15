@@ -3,6 +3,8 @@ modules:
   - path: proto
 deps:
   - buf.build/googleapis/googleapis
+  # Cung cap openapiv3/annotations.proto: khai bao response 3xx va header trong spec.
+  - buf.build/gnostic/gnostic
 lint:
   use:
     - STANDARD

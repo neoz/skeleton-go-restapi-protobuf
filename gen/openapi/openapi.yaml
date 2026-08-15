@@ -7,6 +7,39 @@ info:
     description: UserService minh hoa day du cac kieu anh xa HTTP cua grpc-gateway.
     version: 1.0.0
 paths:
+    /v1/sessions:
+        post:
+            tags:
+                - UserService
+            description: Redirect 302 kem Set-Cookie.
+            operationId: UserService_CreateSession
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateSessionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+                "302":
+                    description: Dat cookie phien va chuyen huong ve trang user
+                    headers:
+                        Location:
+                            description: Duong dan user vua dang nhap
+                            schema:
+                                type: string
+                        Set-Cookie:
+                            description: Cookie phien, dang sid=<token>; Path=/; HttpOnly; SameSite=Lax
+                            schema:
+                                type: string
     /v1/users:
         get:
             tags:
@@ -52,6 +85,30 @@ paths:
                         schema:
                             $ref: '#/components/schemas/User'
                 required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/users/me:
+        get:
+            tags:
+                - UserService
+            description: |-
+                Doc user cua phien hien tai tu cookie `sid`.
+
+                 PHAI khai bao SAU GetUser: runtime.ServeMux prepend handler (mux.go, ham Handle),
+                 nen rpc khai bao sau duoc thu truoc. Dat truoc GetUser thi "/v1/users/me" roi vao
+                 "/v1/users/{id}" voi id="me" va tra 404.
+            operationId: UserService_GetCurrentUser
             responses:
                 "200":
                     description: OK
@@ -146,8 +203,44 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /v1/users:byEmail:
+        get:
+            tags:
+                - UserService
+            description: |-
+                Redirect 301 ve URL canonical. Status 3xx khong sinh duoc tu google.api.http,
+                 phai khai bao bang annotation gnostic.openapi.v3.operation duoi day; con phia
+                 runtime thi internal/httpmeta lo.
+            operationId: UserService_GetUserByEmail
+            parameters:
+                - name: email
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+                "301":
+                    description: Chuyen huong vinh vien ve URL canonical cua user
+                    headers:
+                        Location:
+                            description: Duong dan canonical, dang /v1/users/{id}
+                            schema:
+                                type: string
 components:
     schemas:
+        CreateSessionRequest:
+            type: object
+            properties:
+                email:
+                    type: string
         GoogleProtobufAny:
             type: object
             properties:

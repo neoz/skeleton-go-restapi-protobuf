@@ -7,6 +7,7 @@
 package userv1
 
 import (
+	_ "github.com/google/gnostic/openapiv3"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -398,11 +399,136 @@ func (x *DeleteUserRequest) GetId() string {
 	return ""
 }
 
+// Rong: phien lay tu cookie chu khong tu request body.
+type GetCurrentUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCurrentUserRequest) Reset() {
+	*x = GetCurrentUserRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCurrentUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCurrentUserRequest) ProtoMessage() {}
+
+func (x *GetCurrentUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCurrentUserRequest.ProtoReflect.Descriptor instead.
+func (*GetCurrentUserRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{7}
+}
+
+type GetUserByEmailRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserByEmailRequest) Reset() {
+	*x = GetUserByEmailRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserByEmailRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserByEmailRequest) ProtoMessage() {}
+
+func (x *GetUserByEmailRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserByEmailRequest.ProtoReflect.Descriptor instead.
+func (*GetUserByEmailRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetUserByEmailRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type CreateSessionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateSessionRequest) Reset() {
+	*x = CreateSessionRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSessionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSessionRequest) ProtoMessage() {}
+
+func (x *CreateSessionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSessionRequest.ProtoReflect.Descriptor instead.
+func (*CreateSessionRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CreateSessionRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
 var File_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x12user/v1/user.proto\x12\auser.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc5\x01\n" +
+	"\x12user/v1/user.proto\x12\auser.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$gnostic/openapi/v3/annotations.proto\"\xc5\x01\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12!\n" +
@@ -428,7 +554,12 @@ const file_user_v1_user_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\"#\n" +
 	"\x11DeleteUserRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id2\xb7\x03\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x17\n" +
+	"\x15GetCurrentUserRequest\"-\n" +
+	"\x15GetUserByEmailRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\",\n" +
+	"\x14CreateSessionRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email2\xc8\b\n" +
 	"\vUserService\x12P\n" +
 	"\n" +
 	"CreateUser\x12\x1a.user.v1.CreateUserRequest\x1a\r.user.v1.User\"\x17\x82\xd3\xe4\x93\x02\x11:\x04user\"\t/v1/users\x12I\n" +
@@ -437,7 +568,32 @@ const file_user_v1_user_proto_rawDesc = "" +
 	"\n" +
 	"UpdateUser\x12\x1a.user.v1.UpdateUserRequest\x1a\r.user.v1.User\"!\x82\xd3\xe4\x93\x02\x1b:\x04user2\x13/v1/users/{user.id}\x12X\n" +
 	"\n" +
-	"DeleteUser\x12\x1a.user.v1.DeleteUserRequest\x1a\x16.google.protobuf.Empty\"\x16\x82\xd3\xe4\x93\x02\x10*\x0e/v1/users/{id}B(Z&go-restapi-protobuf/gen/user/v1;userv1b\x06proto3"
+	"DeleteUser\x12\x1a.user.v1.DeleteUserRequest\x1a\x16.google.protobuf.Empty\"\x16\x82\xd3\xe4\x93\x02\x10*\x0e/v1/users/{id}\x12\xf2\x01\n" +
+	"\x0eGetUserByEmail\x12\x1e.user.v1.GetUserByEmailRequest\x1a\x16.google.protobuf.Empty\"\xa7\x01\xbaG\x8a\x01B\x87\x01\x12\x84\x01\n" +
+	"\x03301\x12}\n" +
+	"{\n" +
+	"0Chuyen huong vinh vien ve URL canonical cua user\x12G\n" +
+	"E\n" +
+	"\bLocation\x129\n" +
+	"7\n" +
+	"(Duong dan canonical, dang /v1/users/{id}B\v\n" +
+	"\t\xca\x01\x06string\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/users:byEmail\x12U\n" +
+	"\x0eGetCurrentUser\x12\x1e.user.v1.GetCurrentUserRequest\x1a\r.user.v1.User\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/users/me\x12\xc2\x02\n" +
+	"\rCreateSession\x12\x1d.user.v1.CreateSessionRequest\x1a\x16.google.protobuf.Empty\"\xf9\x01\xbaG\xde\x01B\xdb\x01\x12\xd8\x01\n" +
+	"\x03302\x12\xd0\x01\n" +
+	"\xcd\x01\n" +
+	".Dat cookie phien va chuyen huong ve trang user\x12\x9a\x01\n" +
+	"9\n" +
+	"\bLocation\x12-\n" +
+	"+\n" +
+	"\x1cDuong dan user vua dang nhapB\v\n" +
+	"\t\xca\x01\x06string\n" +
+	"]\n" +
+	"\n" +
+	"Set-Cookie\x12O\n" +
+	"M\n" +
+	">Cookie phien, dang sid=<token>; Path=/; HttpOnly; SameSite=LaxB\v\n" +
+	"\t\xca\x01\x06string\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/sessionsB(Z&go-restapi-protobuf/gen/user/v1;userv1b\x06proto3"
 
 var (
 	file_user_v1_user_proto_rawDescOnce sync.Once
@@ -451,7 +607,7 @@ func file_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_user_v1_user_proto_rawDescData
 }
 
-var file_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_user_v1_user_proto_goTypes = []any{
 	(*User)(nil),                  // 0: user.v1.User
 	(*CreateUserRequest)(nil),     // 1: user.v1.CreateUserRequest
@@ -460,29 +616,38 @@ var file_user_v1_user_proto_goTypes = []any{
 	(*ListUsersResponse)(nil),     // 4: user.v1.ListUsersResponse
 	(*UpdateUserRequest)(nil),     // 5: user.v1.UpdateUserRequest
 	(*DeleteUserRequest)(nil),     // 6: user.v1.DeleteUserRequest
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil), // 8: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),         // 9: google.protobuf.Empty
+	(*GetCurrentUserRequest)(nil), // 7: user.v1.GetCurrentUserRequest
+	(*GetUserByEmailRequest)(nil), // 8: user.v1.GetUserByEmailRequest
+	(*CreateSessionRequest)(nil),  // 9: user.v1.CreateSessionRequest
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil), // 11: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),         // 12: google.protobuf.Empty
 }
 var file_user_v1_user_proto_depIdxs = []int32{
-	7,  // 0: user.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	7,  // 1: user.v1.User.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 0: user.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	10, // 1: user.v1.User.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: user.v1.CreateUserRequest.user:type_name -> user.v1.User
 	0,  // 3: user.v1.ListUsersResponse.users:type_name -> user.v1.User
 	0,  // 4: user.v1.UpdateUserRequest.user:type_name -> user.v1.User
-	8,  // 5: user.v1.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
+	11, // 5: user.v1.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
 	1,  // 6: user.v1.UserService.CreateUser:input_type -> user.v1.CreateUserRequest
 	2,  // 7: user.v1.UserService.GetUser:input_type -> user.v1.GetUserRequest
 	3,  // 8: user.v1.UserService.ListUsers:input_type -> user.v1.ListUsersRequest
 	5,  // 9: user.v1.UserService.UpdateUser:input_type -> user.v1.UpdateUserRequest
 	6,  // 10: user.v1.UserService.DeleteUser:input_type -> user.v1.DeleteUserRequest
-	0,  // 11: user.v1.UserService.CreateUser:output_type -> user.v1.User
-	0,  // 12: user.v1.UserService.GetUser:output_type -> user.v1.User
-	4,  // 13: user.v1.UserService.ListUsers:output_type -> user.v1.ListUsersResponse
-	0,  // 14: user.v1.UserService.UpdateUser:output_type -> user.v1.User
-	9,  // 15: user.v1.UserService.DeleteUser:output_type -> google.protobuf.Empty
-	11, // [11:16] is the sub-list for method output_type
-	6,  // [6:11] is the sub-list for method input_type
+	8,  // 11: user.v1.UserService.GetUserByEmail:input_type -> user.v1.GetUserByEmailRequest
+	7,  // 12: user.v1.UserService.GetCurrentUser:input_type -> user.v1.GetCurrentUserRequest
+	9,  // 13: user.v1.UserService.CreateSession:input_type -> user.v1.CreateSessionRequest
+	0,  // 14: user.v1.UserService.CreateUser:output_type -> user.v1.User
+	0,  // 15: user.v1.UserService.GetUser:output_type -> user.v1.User
+	4,  // 16: user.v1.UserService.ListUsers:output_type -> user.v1.ListUsersResponse
+	0,  // 17: user.v1.UserService.UpdateUser:output_type -> user.v1.User
+	12, // 18: user.v1.UserService.DeleteUser:output_type -> google.protobuf.Empty
+	12, // 19: user.v1.UserService.GetUserByEmail:output_type -> google.protobuf.Empty
+	0,  // 20: user.v1.UserService.GetCurrentUser:output_type -> user.v1.User
+	12, // 21: user.v1.UserService.CreateSession:output_type -> google.protobuf.Empty
+	14, // [14:22] is the sub-list for method output_type
+	6,  // [6:14] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
 	6,  // [6:6] is the sub-list for extension extendee
 	0,  // [0:6] is the sub-list for field type_name
@@ -499,7 +664,7 @@ func file_user_v1_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_v1_user_proto_rawDesc), len(file_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

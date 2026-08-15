@@ -14,7 +14,13 @@ type openAPIDoc struct {
 }
 
 type openAPIOperation struct {
-	OperationID string `yaml:"operationId"`
+	OperationID string                     `yaml:"operationId"`
+	Responses   map[string]openAPIResponse `yaml:"responses"`
+}
+
+type openAPIResponse struct {
+	Description string         `yaml:"description"`
+	Headers     map[string]any `yaml:"headers"`
 }
 
 const specPath = "../gen/openapi/openapi.yaml"
@@ -65,6 +71,9 @@ func TestSpecCoversEveryRPC(t *testing.T) {
 		"UserService_ListUsers",
 		"UserService_UpdateUser",
 		"UserService_DeleteUser",
+		"UserService_GetUserByEmail",
+		"UserService_CreateSession",
+		"UserService_GetCurrentUser",
 	}
 	for _, want := range wantOperations {
 		if !got[want] {
@@ -83,6 +92,70 @@ func TestSpecUsesProtoFieldNaming(t *testing.T) {
 	if strings.Contains(raw, "displayName") {
 		t.Error("spec chua displayName, opt naming=proto chua duoc ap dung")
 	}
+}
+
+// findOperation tra ve operation co operationId tuong ung, o bat ky path/method nao.
+func findOperation(t *testing.T, doc openAPIDoc, operationID string) openAPIOperation {
+	t.Helper()
+
+	for _, item := range doc.Paths {
+		for _, op := range item {
+			if op.OperationID == operationID {
+				return op
+			}
+		}
+	}
+	t.Fatalf("spec khong co operationId %q", operationID)
+	return openAPIOperation{}
+}
+
+// Status 3xx khong sinh tu google.api.http; no den tu annotation openapi.v3.operation
+// trong proto. Test nay bat truong hop annotation bi xoa hoac gen bi cu.
+func TestSpecKhaiBaoRedirect(t *testing.T) {
+	doc := loadSpec(t)
+
+	cases := []struct {
+		operationID string
+		status      string
+	}{
+		{"UserService_GetUserByEmail", "301"},
+		{"UserService_CreateSession", "302"},
+	}
+
+	for _, tc := range cases {
+		op := findOperation(t, doc, tc.operationID)
+
+		resp, ok := op.Responses[tc.status]
+		if !ok {
+			t.Errorf("%s thieu response %q; dang co: %v", tc.operationID, tc.status, keysOfResponses(op.Responses))
+			continue
+		}
+		if _, ok := resp.Headers["Location"]; !ok {
+			t.Errorf("%s response %q thieu header Location", tc.operationID, tc.status)
+		}
+	}
+}
+
+func TestSpecKhaiBaoSetCookie(t *testing.T) {
+	doc := loadSpec(t)
+
+	op := findOperation(t, doc, "UserService_CreateSession")
+
+	resp, ok := op.Responses["302"]
+	if !ok {
+		t.Fatalf("UserService_CreateSession thieu response 302")
+	}
+	if _, ok := resp.Headers["Set-Cookie"]; !ok {
+		t.Errorf("response 302 thieu header Set-Cookie; dang co: %v", resp.Headers)
+	}
+}
+
+func keysOfResponses(m map[string]openAPIResponse) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	return out
 }
 
 func keysOf(m map[string]bool) []string {
