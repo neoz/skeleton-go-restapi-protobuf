@@ -1,0 +1,18 @@
+version: v2
+# KHONG bat `clean: true`: gen/openapi/embed.go la file viet tay.
+plugins:
+  - local: [go, tool, protoc-gen-go]
+    out: gen
+    opt: paths=source_relative
+  - local: [go, tool, protoc-gen-go-grpc]
+    out: gen
+    opt: paths=source_relative
+  - local: [go, tool, protoc-gen-grpc-gateway]
+    out: gen
+    opt: paths=source_relative
+  - local: [go, tool, protoc-gen-openapi]
+    out: gen/openapi
+    opt:
+      - naming=proto
+      - title=User API
+      - version=1.0.0

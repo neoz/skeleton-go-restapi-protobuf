@@ -1,0 +1,16 @@
+version: v2
+modules:
+  - path: proto
+deps:
+  - buf.build/googleapis/googleapis
+lint:
+  use:
+    - STANDARD
+  # Hai rule duoi xung dot voi style Google AIP ma google.api.http di theo:
+  # RPC tra thang resource (User) thay vi bao trong GetUserResponse/UpdateUserResponse.
+  except:
+    - RPC_RESPONSE_STANDARD_NAME
+    - RPC_REQUEST_RESPONSE_UNIQUE
+breaking:
+  use:
+    - FILE
