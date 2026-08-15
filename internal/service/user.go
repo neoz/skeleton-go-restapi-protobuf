@@ -29,15 +29,20 @@ type UserService struct {
 	userv1.UnimplementedUserServiceServer
 
 	store *store.Memory
-	now   func() time.Time
-	newID func() string
+	// sessions la chi tiet noi bo: khong ai ngoai service can toi no.
+	sessions *store.Sessions
+	now      func() time.Time
+	newID    func() string
+	newToken func() string
 }
 
 func NewUserService(st *store.Memory) *UserService {
 	return &UserService{
-		store: st,
-		now:   func() time.Time { return time.Now().UTC() },
-		newID: uuid.NewString,
+		store:    st,
+		sessions: store.NewSessions(),
+		now:      func() time.Time { return time.Now().UTC() },
+		newID:    uuid.NewString,
+		newToken: newSessionToken,
 	}
 }
 

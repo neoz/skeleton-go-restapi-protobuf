@@ -46,6 +46,28 @@ func TestGetMissingReturnsErrNotFound(t *testing.T) {
 	}
 }
 
+func TestGetByEmailIsCaseInsensitive(t *testing.T) {
+	m := NewMemory()
+	now := time.Unix(1000, 0).UTC()
+	seed(t, m, "u1", "a@example.com", "Alice", now)
+
+	got, err := m.GetByEmail("A@Example.COM")
+	if err != nil {
+		t.Fatalf("GetByEmail loi: %v", err)
+	}
+	if got.ID != "u1" {
+		t.Errorf("GetByEmail tra ve id %q, mong doi u1", got.ID)
+	}
+}
+
+func TestGetByEmailMissingReturnsErrNotFound(t *testing.T) {
+	m := NewMemory()
+
+	if _, err := m.GetByEmail("khong-ai@example.com"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("GetByEmail tra ve %v, mong doi ErrNotFound", err)
+	}
+}
+
 func TestCreateDuplicateEmailReturnsErrEmailExists(t *testing.T) {
 	m := NewMemory()
 	now := time.Unix(1000, 0).UTC()

@@ -57,6 +57,20 @@ func (m *Memory) Get(id string) (User, error) {
 	return u, nil
 }
 
+// GetByEmail tra ve user theo email, khong phan biet hoa thuong. Email la duy nhat
+// nen ket qua khong nhap nhang.
+func (m *Memory) GetByEmail(email string) (User, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	for _, u := range m.users {
+		if strings.EqualFold(u.Email, email) {
+			return u, nil
+		}
+	}
+	return User{}, ErrNotFound
+}
+
 func (m *Memory) Update(u User) (User, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

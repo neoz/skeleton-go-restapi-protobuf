@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -209,5 +210,176 @@ func TestDeleteUser(t *testing.T) {
 	status, _, _ = do(t, http.MethodGet, srv.URL+"/v1/users/"+id, "")
 	if status != http.StatusNotFound {
 		t.Errorf("sau DELETE, GET status = %d, mong doi 404", status)
+	}
+}
+
+// doNoRedirect gui request va KHONG di theo redirect, de assert duoc status 3xx
+// cung cac header Location/Set-Cookie.
+func doNoRedirect(t *testing.T, method, url, body string) *http.Response {
+	t.Helper()
+
+	var reader io.Reader
+	if body != "" {
+		reader = bytes.NewBufferString(body)
+	}
+
+	req, err := http.NewRequest(method, url, reader)
+	if err != nil {
+		t.Fatalf("tao request loi: %v", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	client := &http.Client{
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatalf("%s %s loi: %v", method, url, err)
+	}
+	t.Cleanup(func() { resp.Body.Close() })
+
+	return resp
+}
+
+// GET /v1/users:byEmail tra 301 kem Location — status 3xx den tu metadata x-http-code,
+// khong phai tu gRPC code.
+func TestGetUserByEmailReturns301(t *testing.T) {
+	srv := newRESTServer(t)
+	created := createUser(t, srv, "alice@example.com", "Alice")
+	id, _ := created["id"].(string)
+
+	resp := doNoRedirect(t, http.MethodGet,
+		srv.URL+"/v1/users:byEmail?email="+url.QueryEscape("alice@example.com"), "")
+
+	if resp.StatusCode != http.StatusMovedPermanently {
+		t.Fatalf("status = %d, mong doi 301", resp.StatusCode)
+	}
+	if got, want := resp.Header.Get("Location"), "/v1/users/"+id; got != want {
+		t.Errorf("Location = %q, mong doi %q", got, want)
+	}
+	// Header phai di thang, khong bi boc prefix cua grpc-gateway.
+	if got := resp.Header.Get("Grpc-Metadata-Location"); got != "" {
+		t.Errorf("Location bi boc thanh Grpc-Metadata-Location = %q", got)
+	}
+	// Tin hieu noi bo khong duoc ro ri ra client.
+	if got := resp.Header.Get("Grpc-Metadata-X-Http-Code"); got != "" {
+		t.Errorf("x-http-code ro ri ra response: %q", got)
+	}
+}
+
+// POST /v1/sessions tra 302 kem Set-Cookie.
+func TestCreateSessionReturns302WithCookie(t *testing.T) {
+	srv := newRESTServer(t)
+	created := createUser(t, srv, "bob@example.com", "Bob")
+	id, _ := created["id"].(string)
+
+	resp := doNoRedirect(t, http.MethodPost, srv.URL+"/v1/sessions",
+		`{"email":"bob@example.com"}`)
+
+	if resp.StatusCode != http.StatusFound {
+		t.Fatalf("status = %d, mong doi 302", resp.StatusCode)
+	}
+	if got, want := resp.Header.Get("Location"), "/v1/users/"+id; got != want {
+		t.Errorf("Location = %q, mong doi %q", got, want)
+	}
+
+	cookies := resp.Cookies()
+	if len(cookies) != 1 {
+		t.Fatalf("nhan duoc %d cookie, mong doi 1: %v", len(cookies), resp.Header.Values("Set-Cookie"))
+	}
+	if cookies[0].Name != "sid" || cookies[0].Value == "" {
+		t.Errorf("cookie = %+v, mong doi sid co gia tri", cookies[0])
+	}
+	if !cookies[0].HttpOnly {
+		t.Error("cookie sid thieu HttpOnly")
+	}
+}
+
+// Email khong ton tai van di duong loi thong thuong: gRPC code -> HTTP status.
+func TestCreateSessionUnknownEmailReturns404(t *testing.T) {
+	srv := newRESTServer(t)
+
+	resp := doNoRedirect(t, http.MethodPost, srv.URL+"/v1/sessions",
+		`{"email":"nobody@example.com"}`)
+
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("status = %d, mong doi 404", resp.StatusCode)
+	}
+}
+
+// Vong doi day du phia client: dang nhap lay cookie, roi dung cookie do doc /v1/users/me.
+func TestSessionFlowEndToEnd(t *testing.T) {
+	srv := newRESTServer(t)
+	created := createUser(t, srv, "carol@example.com", "Carol")
+	id, _ := created["id"].(string)
+
+	login := doNoRedirect(t, http.MethodPost, srv.URL+"/v1/sessions",
+		`{"email":"carol@example.com"}`)
+	cookies := login.Cookies()
+	if len(cookies) != 1 {
+		t.Fatalf("dang nhap khong tra cookie: %v", login.Header.Values("Set-Cookie"))
+	}
+
+	req, err := http.NewRequest(http.MethodGet, srv.URL+"/v1/users/me", nil)
+	if err != nil {
+		t.Fatalf("tao request loi: %v", err)
+	}
+	req.AddCookie(cookies[0])
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("GET /v1/users/me loi: %v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		raw, _ := io.ReadAll(resp.Body)
+		t.Fatalf("status = %d, body %s", resp.StatusCode, raw)
+	}
+
+	body := map[string]any{}
+	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+		t.Fatalf("giai ma body loi: %v", err)
+	}
+	if body["id"] != id {
+		t.Errorf("id = %v, mong doi %v", body["id"], id)
+	}
+	if body["email"] != "carol@example.com" {
+		t.Errorf("email = %v, mong doi carol@example.com", body["email"])
+	}
+}
+
+// 401 chu khong phai 404: 404 co nghia la "/v1/users/me" da roi vao "/v1/users/{id}"
+// voi id="me". Thu tu rpc trong proto quyet dinh dieu nay.
+func TestGetCurrentUserWithoutCookieReturns401(t *testing.T) {
+	srv := newRESTServer(t)
+
+	status, _, raw := do(t, http.MethodGet, srv.URL+"/v1/users/me", "")
+
+	if status != http.StatusUnauthorized {
+		t.Errorf("status = %d, mong doi 401; body %s", status, raw)
+	}
+}
+
+func TestGetCurrentUserWithBogusCookieReturns401(t *testing.T) {
+	srv := newRESTServer(t)
+	createUser(t, srv, "carol@example.com", "Carol")
+
+	req, err := http.NewRequest(http.MethodGet, srv.URL+"/v1/users/me", nil)
+	if err != nil {
+		t.Fatalf("tao request loi: %v", err)
+	}
+	req.AddCookie(&http.Cookie{Name: "sid", Value: "token-bia-dat"})
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("GET /v1/users/me loi: %v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("status = %d, mong doi 401", resp.StatusCode)
 	}
 }
