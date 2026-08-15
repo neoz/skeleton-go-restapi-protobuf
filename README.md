@@ -205,6 +205,12 @@ ghi trong comment của file đó.
 - **Response 3xx vẫn có body:** gateway luôn marshal message rồi ghi ra sau khi status đã
   set, nên một redirect trả kèm `{}`. Trình duyệt bỏ qua; muốn body rỗng thật thì phải trả
   `google.api.HttpBody` và bọc `runtime.SetHTTPBodyMarshaler`.
+- **`CreateSession` KHÔNG xác thực gì cả.** Chỉ cần email là lấy được phiên — ai biết email
+  người khác thì vào được tài khoản của họ. Đây là minh hoạ đường đi của `Set-Cookie`, không
+  phải mô hình đăng nhập; **đừng sao chép vào hệ thống thật**. Muốn thành đăng nhập thật:
+  thêm `PasswordHash` vào `store.User`, so bằng bcrypt/argon2 trước khi tạo phiên, và trả
+  cùng một lỗi `Unauthenticated` cho cả email sai lẫn mật khẩu sai.
+- **Cookie không đặt `Secure`** vì server chạy HTTP thuần trên localhost; bật lên thì browser
+  không bao giờ gửi lại cookie. Chạy sau TLS thì phải thêm `Secure: true`.
 - **Phiên là tối giản:** `internal/store/session.go` chỉ ánh xạ `token -> userID` trong bộ
-  nhớ. Không có hạn sử dụng, không có logout, mất khi restart. Đủ để minh hoạ vòng đời
-  cookie, chưa phải mô hình phiên dùng được cho production.
+  nhớ. Không có hạn sử dụng, không có logout, mất khi restart.

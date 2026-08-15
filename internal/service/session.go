@@ -37,6 +37,15 @@ func (s *UserService) GetUserByEmail(ctx context.Context, req *userv1.GetUserByE
 }
 
 // CreateSession luu phien, dat cookie roi redirect 302 ve trang user.
+//
+// CANH BAO: KHONG co xac thuc credential. Bat ky ai biet email cua nguoi khac deu
+// lay duoc phien cua ho. Day la minh hoa duong di cua Set-Cookie va vong doi cookie,
+// KHONG phai mo hinh dang nhap - dung sao chep nguyen vao he thong that.
+//
+// Muon thanh dang nhap that thi can: them PasswordHash vao store.User, them field
+// password vao CreateSessionRequest, so bang bcrypt/argon2 truoc khi tao phien, va
+// tra cung mot loi Unauthenticated cho ca email sai lan mat khau sai de khong lo
+// email nao dang ton tai.
 func (s *UserService) CreateSession(ctx context.Context, req *userv1.CreateSessionRequest) (*emptypb.Empty, error) {
 	if err := validateEmail(req.GetEmail()); err != nil {
 		return nil, err
@@ -50,6 +59,9 @@ func (s *UserService) CreateSession(ctx context.Context, req *userv1.CreateSessi
 	token := s.newToken()
 	s.sessions.Create(token, u.ID)
 
+	// Secure khong bat vi server nay chay HTTP thuan tren localhost - bat len thi
+	// browser khong bao gio gui lai cookie. Chay that sau TLS thi PHAI them
+	// Secure: true.
 	cookie := &http.Cookie{
 		Name:     sessionCookieName,
 		Value:    token,
