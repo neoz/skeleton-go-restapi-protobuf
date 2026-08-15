@@ -13,6 +13,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 
 	userv1 "go-restapi-protobuf/gen/user/v1"
+	"go-restapi-protobuf/internal/httpmeta"
 )
 
 func New(svc userv1.UserServiceServer) (*gin.Engine, error) {
@@ -26,6 +27,9 @@ func New(svc userv1.UserServiceServer) (*gin.Engine, error) {
 			},
 			UnmarshalOptions: protojson.UnmarshalOptions{DiscardUnknown: true},
 		}),
+		// Cho service dat HTTP status (201, 301, 302...) va cookie qua metadata.
+		runtime.WithForwardResponseOption(httpmeta.ForwardResponse),
+		runtime.WithOutgoingHeaderMatcher(httpmeta.OutgoingHeaderMatcher),
 	)
 
 	if err := userv1.RegisterUserServiceHandlerServer(context.Background(), gwmux, svc); err != nil {
